@@ -4,6 +4,7 @@ import java.awt.*;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Scanner;
 
 /**
@@ -12,7 +13,7 @@ import java.util.Scanner;
  * Students finish the TODO methods (adding a task, sorting, refreshing the table).
  *
  * Needs the finished Task, Difficulty, Completed, DueTime, and Sorts classes.
- * On startup it loads "tasks.txt" from the project's root folder (or the file path
+ * On startup it loads "src/task.txt" from the project's root folder (or the file path
  * given as the first program argument). The Load File button loads another file.
  *
  * Each line of the file is one task, with parts separated by | :
@@ -100,15 +101,15 @@ public class TodoGui extends JFrame {
         buttons.add(new JLabel("   Sort by:"));
 
         JButton byDifficulty = new JButton("Difficulty");
-        byDifficulty.addActionListener(e -> sortBy("difficulty"));
+        byDifficulty.addActionListener(e -> sortBy(new TaskComparators.ByDifficulty()));
         buttons.add(byDifficulty);
 
         JButton byCompleted = new JButton("Completed");
-        byCompleted.addActionListener(e -> sortBy("completed"));
+        byCompleted.addActionListener(e -> sortBy(new TaskComparators.ByCompleted()));
         buttons.add(byCompleted);
 
         JButton byDueTime = new JButton("Due Time");
-        byDueTime.addActionListener(e -> sortBy("dueTime"));
+        byDueTime.addActionListener(e -> sortBy(new TaskComparators.ByDueTime()));
         buttons.add(byDueTime);
 
         bottom.add(buttons, BorderLayout.CENTER);
@@ -142,7 +143,7 @@ public class TodoGui extends JFrame {
             }
         } catch (FileNotFoundException e) {
             showError("Could not find \"" + file.getPath() + "\".\n"
-                    + "Put tasks.txt in the project's root folder, or use Load File.");
+                    + "Put src/task.txt in the project's root folder, or use Load File.");
             return;
         }
         tasks.clear();
@@ -213,10 +214,19 @@ public class TodoGui extends JFrame {
      *   - Set the status label to say whether Sorts.isSorted(arr, field) is true,
      *     for example: "Sorted by difficulty: verified".
      */
-    private void sortBy(String field) {
-        // TODO
+    private void sortBy(Comparator<Task> c) {
         Task[] arr = tasks.toArray(new Task[0]);
-        showError("sortBy is not finished yet");
+        Sorts.bubbleSort(arr, c);
+        tasks.clear();
+        for (Task t : arr) {
+            tasks.add(t);
+        }
+        refreshTable();
+        if (Sorts.isSorted(arr, c)) {
+            showStatus("Sorted tasks: verified");
+        } else {
+            showStatus("Sorted tasks: not verified");
+        }
     }
 
     private void refreshTable() {
@@ -238,7 +248,7 @@ public class TodoGui extends JFrame {
     }
 
     public static void main(String[] args) {
-        String startFile = args.length > 0 ? args[0] : "tasks.txt";
+        String startFile = args.length > 0 ? args[0] : "src/task.txt";
         SwingUtilities.invokeLater(() -> new TodoGui(startFile).setVisible(true));
     }
 }

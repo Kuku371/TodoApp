@@ -1,13 +1,14 @@
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Scanner;
 
 /**
  * Console to-do list tracker that loads its tasks from a text file.
  * Provided complete; students do not need to edit this file.
  *
- * The file name comes from the first program argument, or defaults to "tasks.txt"
+ * The file name comes from the first program argument, or defaults to "src/task.txt"
  * in the project's root folder (the folder IntelliJ runs from).
  *
  * Each line of the file is one task, with parts separated by | :
@@ -19,7 +20,7 @@ import java.util.Scanner;
 public class TodoApp {
 
     public static void main(String[] args) {
-        String fileName = args.length > 0 ? args[0] : "tasks.txt";
+        String fileName = args.length > 0 ? args[0] : "src/task.txt";
         ArrayList<Task> tasks = loadTasks(fileName);
         System.out.println("Loaded " + tasks.size() + " task(s) from " + fileName);
 
@@ -31,9 +32,9 @@ public class TodoApp {
             String choice = in.nextLine().trim();
             switch (choice) {
                 case "1": show(tasks); break;
-                case "2": sortAndShow(tasks, "difficulty"); break;
-                case "3": sortAndShow(tasks, "completed"); break;
-                case "4": sortAndShow(tasks, "dueTime"); break;
+                case "2": sortAndShow(tasks, new TaskComparators.ByDifficulty()); break;
+                case "3": sortAndShow(tasks, new TaskComparators.ByCompleted()); break;
+                case "4": sortAndShow(tasks, new TaskComparators.ByDueTime()); break;
                 case "5": return;
                 default: System.out.println("Please enter 1-5.");
             }
@@ -90,12 +91,14 @@ public class TodoApp {
     }
 
     /** field is "difficulty", "completed", or "dueTime". */
-    private static void sortAndShow(ArrayList<Task> tasks, String field) {
+    private static void sortAndShow(ArrayList<Task> tasks, Comparator<Task> c) {
         Task[] arr = tasks.toArray(new Task[0]);
-        Sorts.bubbleSort(arr, field);
-        System.out.println("Sorted by " + field + ":");
-        for (Task t : arr) System.out.println("  " + t);
-        System.out.println("isSorted check: " + Sorts.isSorted(arr, field));
+        Sorts.bubbleSort(arr, c);
+        System.out.println("Sorted tasks:");
+        for (Task t : arr) {
+            System.out.println("  " + t);
+        }
+        System.out.println("isSorted check: " + Sorts.isSorted(arr, c));
     }
 
     private static void show(ArrayList<Task> tasks) {
